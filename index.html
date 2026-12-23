@@ -29,7 +29,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <link rel="apple-touch-icon" href="og-image.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@300;400;500;600;700&family=Nunito:wght@400&display=swap" rel="stylesheet">
 <!-- Warm the cache for the game page while the player is on this page, so
      tapping Play doesn't wait on these downloads. Keep the ?v= numbers in
      step with game.html (the dictionary's lives in game.html's DICTIONARY_SRC). -->
@@ -50,9 +50,10 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   }
   *{box-sizing:border-box;}
   html, body{ height: 100%; }
+  html{ background: var(--bg); }
   body{
     margin:0;
-    background: radial-gradient(120% 140% at 50% -10%, #24384F 0%, #1B2A41 55%, #142132 100%);
+    background: var(--bg); /* one flat colour, so no band at the bottom */
     color: var(--ink);
     font-family: 'Inter', system-ui, sans-serif;
   }
@@ -141,16 +142,16 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding-top: 24px;
-    padding-bottom: 7px; /* + the demo panel's 6px margin and 15px padding = 28px above the demo ladders */
+    padding-bottom: 0; /* .below-play's min-height supplies the space above the demo ladders */
   }
   .brand-logo{
-    width: 56px;
-    height: 56px;
+    width: 112px;
+    height: 112px;
     border-radius: 50%;
     flex-shrink: 0;
     display: block;
-    margin-bottom: 19px;
+    position: relative;
+    top: -0.5px; /* optical centring between header and tagline */
   }
   .play-streak{
     font-family: 'Fraunces', serif;
@@ -158,8 +159,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     font-size: 1.111rem;
     color: var(--amber);
     text-align: center;
-    margin-top: 14px;   /* sits below the Play button */
-    margin-bottom: 0;
+    margin-top: 10px;   /* sits below the Play button */
+    margin-bottom: -3px;
   }
   .play-streak:empty{
     display: none;
@@ -171,13 +172,15 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     gap: 12px;
     width: 100%;
     max-width: 229px;
-    margin-top: auto;
   }
-  .play-btn-full{
+  .play-btn-full.btn-primary{
     width: 100%;
     font-size: 1.116rem;
-    font-weight: 700;
+    font-weight: 500;
     padding: 13px 18px;
+    background: #F7A233;
+    color: #24344F;
+    box-shadow: inset 0 -3px 0 #DB861F, 0 2px 5px rgba(0,0,0,0.18);
   }
   button{
     font-family:'Inter',sans-serif; font-weight:600; font-size:0.95rem;
@@ -194,32 +197,32 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     text-decoration: none; touch-action: manipulation; /* no underline on the landing page */
   }
   .past-puzzles-link:hover{ color: var(--amber); }
-  /* Tagline sits under the logo, above Play (and above the streak line when there is one).
-     Spare height in .landing-body is shared equally by four auto margins - logo→tagline,
-     tagline→Play, Play→date and below the date/attribution - so it never collects as one gap
-     above the demo ladders. The logo itself doesn't move. Minimum gaps (when there is no spare
-     height, e.g. most phones): 19px / 19px / 19px / 28px - same total as before, so nothing
-     above or below this block moves. */
-  .landing-intro{ color: var(--ink); font-size: 1rem; font-weight: 400; text-align: center; margin: auto 0 19px; }
-  .play-date{
-    color: var(--ink-dim);
-    font-family: 'Inter', system-ui, sans-serif;
-    font-size: 0.92rem;
-    font-weight: 700;
-    letter-spacing: 0.02em;
-    text-align: center;
-    margin-top: auto;
-    padding-top: 19px;
-  }
+  /* Fixed from the bottom up: Play sits above the demo ladders by the same visible distance that
+     separates the "HAD" block from the bottom of the "Missed a day?" text. Spare height goes to the
+     logo area and the tagline→Play gap (6 : 2). The logo is centred between the header and the tagline.
+     --flow keeps the page below Play where it is when a streak or credit line is showing. */
+  .logo-zone{ flex: 6 0 calc(110px + var(--flow, 0px)); min-height: 0; align-self: stretch;
+    display: flex; flex-direction: column; justify-content: center; align-items: center; }
+  .landing-intro{ color: var(--ink); font-family: 'Nunito', 'Inter', sans-serif; font-size: 1rem; font-weight: 400;
+    line-height: 20px; text-align: center; margin: 0; position: relative; top: 1.333px; /* keeps the visible gap to Play */ }
+  @media(min-width: 600px){ .landing-intro{ top: 2px; } }
+  .play-gap{ flex: 2 0 30px; }
+  /* 29px minimum keeps Play at its distance above the ladders; a streak or one-line credit fits inside
+     it, and anything taller (a multi-line credit) makes the area grow instead of overlapping. */
+  .below-play{ min-height: 29px; align-self: stretch; display: flex; flex-direction: column; align-items: center; }
+  .play-date-attribution:has(br){ margin-bottom: 8px; }
+  .landing-body:has(.play-date-attribution:not(:empty)){ --flow: 16px; }
+  .landing-body:has(.play-date-attribution br){ --flow: 14px; }
+  .landing-body:has(.play-streak:not(:empty)){ --flow: 36px; }
+  .landing-body:has(.play-streak:not(:empty)):has(.play-date-attribution:not(:empty)){ --flow: 29px; }
   .play-date-attribution{
     color: var(--ink-dim);
     font-size: 0.94rem;  /* 0.88rem × 1.07 — 7% larger */
     font-family: 'Fraunces', serif;
     font-style: italic;
     text-align: center;
-    margin-top: 4px;
-    margin-bottom: auto;
   }
+  .play-date-attribution:not(:empty){ margin-top: 4px; }
 
   /* How to Play overlay — identical structure to index.html */
   .howto-overlay{
@@ -333,9 +336,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   }
   @media(max-width:400px){
     .brand-row{ font-size: 1.55rem; }
-    .brand-logo{ width: 48px; height: 48px; }
-    .landing-body{ padding-top: 32px; }
-    .brand-logo{ margin-bottom: 19px; }
+    .brand-logo{ width: 96px; height: 96px; }
+    .logo-zone{ flex-basis: calc(107px + var(--flow, 0px)); }
   }
 </style>
 </head>
@@ -357,14 +359,16 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   </header>
 
   <main class="landing-body">
-    <img src="og-image.png" alt="" class="brand-logo">
+    <div class="logo-zone"><img src="logo-transparent.png" alt="" class="brand-logo"></div>
     <p class="landing-intro">Add one letter, scramble to a new word, climb to the top</p>
+    <div class="play-gap" aria-hidden="true"></div>
     <div class="play-buttons" id="play-buttons">
       <button type="button" class="btn-primary play-btn-full" id="play-btn-initial">Play</button>
     </div>
-    <div class="play-streak" id="play-streak"></div>
-    <div class="play-date" id="play-date"></div>
-    <div class="play-date-attribution" id="play-date-attribution"></div>
+    <div class="below-play">
+      <div class="play-streak" id="play-streak"></div>
+      <div class="play-date-attribution" id="play-date-attribution"></div>
+    </div>
   </main>
 
   <div class="example-ladders-panel">
@@ -449,15 +453,10 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
   // ── date display ───────────────────────────────────────────────────────────
   function easternDate(){
-    // Always use US Eastern time so the displayed date and puzzle match ET midnight
+    // Always use US Eastern time so the daily puzzle and attribution match ET midnight
     const d = new Date();
     return new Date(d.toLocaleString('en-US', { timeZone: 'America/New_York' }));
   }
-  function todayFormatted(){
-    const d = easternDate();
-    return d.toLocaleDateString('en-US', { month:'long', day:'numeric', year:'numeric' });
-  }
-  document.getElementById('play-date').textContent = todayFormatted();
 
   // Date-specific attributions — keyed by YYYY-MM-DD
   const DATE_ATTRIBUTIONS = {
