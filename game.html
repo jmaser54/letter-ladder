@@ -33,7 +33,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- Same stylesheet URL as index.html, so it is already cached when Play is tapped. -->
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@300;400;500;600;700&family=Nunito:wght@400&display=swap" rel="stylesheet">
 <!-- Share-modal fonts: loaded without blocking the first paint. -->
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=IBM+Plex+Mono:wght@500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
@@ -243,6 +243,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   button:active{ transform: scale(0.97); }
   .btn-primary{ background: var(--amber); color:#1B2A41; }
   .btn-ghost{ background: rgba(245,239,224,0.08); color: var(--ink); }
+  button[aria-busy="true"]{ opacity: 0.7; cursor: progress; }
   #hint-btn{ display:inline-flex; align-items:center; justify-content:center; padding: 10px 14px; }
 
   .feedback{ margin-top:8px; text-align:center; font-weight:600; min-height: 14px; flex-shrink:0; }
@@ -375,7 +376,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   .hint-display:empty{ margin-top: 0; margin-bottom: 0; } /* no hint showing: no gap */
   .hint-display .hint-letters{ color: var(--amber); font-style:normal; font-weight:600; letter-spacing:0.04em; }
   /* Share modal — Variant B (share-modal-redesign.html), classes prefixed sm- */
-  .sm-scrim{ position:fixed; inset:0; z-index:1000; background:rgba(20,33,50,.66); display:flex; align-items:center; justify-content:center; padding:18px 14px; }
+  .sm-scrim{ position:fixed; inset:0; z-index:1200; background:rgba(20,33,50,.66); display:flex; align-items:center; justify-content:center; padding:18px 14px; }
   .sm-modal{ position:relative; width:100%; max-width:344px; background:#24384F; border:1px solid rgba(245,239,224,0.14); border-radius:24px; box-shadow:0 26px 60px rgba(0,0,0,.5); padding:22px 18px 18px; animation:sm-pop .32s cubic-bezier(.2,.9,.3,1.15); max-height:100%; overflow-y:auto; font-family:"Archivo", system-ui, -apple-system, sans-serif; color:#F5EFE0; -webkit-font-smoothing:antialiased; }
   @keyframes sm-pop{ from{ transform:scale(.96) translateY(10px); opacity:0 } to{ transform:none; opacity:1 } }
   @media (prefers-reduced-motion: reduce){ .sm-modal{ animation:none } }
@@ -412,7 +413,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   .sm-btn-row.single{ grid-template-columns:1fr; }
   .sm-btn-secondary{ background:rgba(245,239,224,.05); color:#F5EFE0; border-color:rgba(245,239,224,0.14); padding:11px 8px; font-size:13.5px; }
   .sm-btn-secondary:hover{ border-color:#9FB3C8; }
-  .sm-toast{ position:fixed; left:50%; bottom:20px; transform:translate(-50%,16px); background:#F5EFE0; color:#1B2A41; padding:11px 17px; border-radius:999px; font-family:"Archivo", sans-serif; font-size:13.5px; font-weight:700; box-shadow:0 10px 28px rgba(0,0,0,.45); opacity:0; pointer-events:none; transition:opacity .25s ease, transform .25s ease; z-index:1001; max-width:88%; text-align:center; white-space:nowrap; }
+  .sm-toast{ position:fixed; left:50%; bottom:20px; transform:translate(-50%,16px); background:#F5EFE0; color:#1B2A41; padding:11px 17px; border-radius:999px; font-family:"Archivo", sans-serif; font-size:13.5px; font-weight:700; box-shadow:0 10px 28px rgba(0,0,0,.45); opacity:0; pointer-events:none; transition:opacity .25s ease, transform .25s ease; z-index:1201; max-width:88%; text-align:center; white-space:nowrap; }
   .sm-toast.show{ opacity:1; transform:translate(-50%,0); }
   @media (prefers-reduced-motion: reduce){ .sm-toast{ transition:none } }
 
@@ -439,8 +440,10 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   .confirm-overlay{
     position: fixed; inset: 0; background: rgba(10,16,26,0.6);
     display: flex; align-items:center; justify-content:center;
-    z-index: 1000; padding: 20px;
+    z-index: 1200; padding: 20px;
+    overflow-y: auto; /* short landscape screens: scroll instead of cutting the form off */
   }
+  .confirm-overlay > *{ margin: auto; }
   .confirm-card{
     background: var(--bg-panel); border-radius: 16px; padding: 24px 22px;
     max-width: 340px; width: 100%; box-shadow: 0 20px 60px rgba(0,0,0,0.5);
@@ -473,30 +476,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   .leaderboard-form-error{ color: var(--red); font-size: 0.82rem; margin-bottom: 10px; min-height: 1.1em; }
   .leaderboard-form-hint{ color: var(--ink-dim); font-size: 0.76rem; margin: -6px 0 12px 0; }
 
-  .howto-overlay{
-    position: fixed; inset: 0; background: rgba(0,0,0,0.7);
-    display: flex; align-items:center; justify-content:center;
-    z-index: 1000; padding: 16px;
-  }
-  .howto-card{
-    position: relative;
-    background: var(--bg-panel); border-radius: 18px; padding: 28px 24px;
-    max-width: 380px; width: 100%;
-    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
-  }
-  .howto-card h2{ font-family:'Fraunces',serif; margin-top:0; }
-  .howto-card ul{ line-height:1.7; }
-  .howto-close{
-    position: absolute; top: 12px; right: 12px;
-    background: none; border: none; color: var(--ink-dim); font-size: 1.4rem;
-    cursor: pointer; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;
-    border-radius: 50%; touch-action: manipulation; padding: 0;
-  }
-  .howto-close:hover{ background: rgba(245,239,224,0.2); }
-  .howto-example-word{
-    display: inline-block; background: var(--rung-empty);
-    border-radius: 6px; padding: 1px 7px; font-weight: 600; font-size: 0.9em;
-  }
 
   .timer-widget{
     position: relative;
@@ -510,6 +489,10 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     font-family:'Fraunces',serif; font-weight:700; font-variant-numeric: tabular-nums;
     color: var(--amber); font-size: 0.8rem; white-space: nowrap;
   }
+  /* Layers, bottom to top (same numbers on index.html, game.html, howto.js):
+     page content: none · passing effects (confetti, climb, banners): 999-1001
+     header menus: 1100 · dialogs: 1200 (toast 1201) · onboarding gate: 2000.
+     Page content that needs position/transform must not set a z-index. */
   .account-widget{
     position: absolute; left: 0; top: 50%; transform: translateY(-50%);
     display: flex; align-items: center;
@@ -531,13 +514,14 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   .account-dropdown{
     position: absolute; top: calc(100% + 8px); left: 0;
     background: var(--bg-panel); border-radius: 12px; padding: 14px;
-    box-shadow: 0 12px 32px rgba(0,0,0,0.45); min-width: 180px; z-index: 1100;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.45); min-width: 180px;
+    width: max-content; max-width: min(280px, calc(100vw - 32px));
     text-align: left;
   }
   .account-dropdown-username{
     font-weight: 700; font-size: 0.95rem; color: var(--ink);
     padding-bottom: 10px; margin-bottom: 10px; border-bottom: 1px solid rgba(245,239,224,0.1);
-    word-break: break-word;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   .account-dropdown a{
     display: block; color: var(--ink-dim); text-decoration:none; font-size: 0.88rem;
@@ -739,12 +723,14 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
   import {
     getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
-    signInAnonymously, signOut, onAuthStateChanged, sendPasswordResetEmail
+    signInAnonymously, signOut, onAuthStateChanged, sendPasswordResetEmail, verifyBeforeUpdateEmail
   } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
   import {
     getFirestore, collection, doc, setDoc, getDoc, getDocFromServer, addDoc, deleteDoc,
     query, where, orderBy, limit, getDocs, writeBatch
   } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  // Login for every account record format, and confirming emails (see email-crypto.js).
+  import { isSyntheticEmail, looksLikeEmail, signInPlayer, requestEmailConfirmation, showSignupNotice, refreshLoginCopies } from "./email-crypto.js?v=4";
 
   const firebaseConfig = {
     apiKey: "AIzaSyCBnp4e0ea-eWy4x2WLtTyNyV5r5TpdNdM",
@@ -778,7 +764,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     const snap = await getDocs(q);
     if(snap.empty) return null;
     const docSnap = snap.docs[0];
-    return { uid: docSnap.id, ...docSnap.data() };
+    return { ...docSnap.data(), uid: docSnap.id }; // uid last: always the record's real ID
   }
 
   // Firebase's raw error codes and messages talk about "email" throughout,
@@ -814,91 +800,82 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     }
     try{
       const trimmedEmail = recoveryEmail && recoveryEmail.trim();
-      // If a real email was provided, register the actual Firebase account
-      // under that email directly - this is what makes Firebase's own,
-      // genuine password-reset email actually reach them, since Firebase
-      // always sends it to whatever email is genuinely registered on the
-      // account. Without one, there's no real inbox to deliver a reset
-      // link to, so that account falls back to the synthetic,
-      // un-recoverable email as before.
-      const registeredEmail = trimmedEmail || usernameToSyntheticEmail(username);
+      if(trimmedEmail && !looksLikeEmail(trimmedEmail)){
+        return { success: false, error: 'Please enter a valid email address, or leave it blank.' };
+      }
+      // Always registered under the username-only address. An email the player
+      // gave is attached by Firebase itself once they click the link in the
+      // confirmation email - so a password reset can never go to an address
+      // nobody has confirmed.
+      // Taken usernames have to be looked up: once a player confirms an email,
+      // Firebase no longer holds their username-only address.
+      if(await findPlayerByUsername(username)) throw { code: 'auth/email-already-in-use' };
+      const registeredEmail = usernameToSyntheticEmail(username);
       const cred = await createUserWithEmailAndPassword(auth, registeredEmail, password);
-      // Store the player's real, human-chosen username alongside their
-      // account, plus a lowercased copy for case-insensitive lookups (the
-      // synthetic-email path got this for free by always lowercasing;
-      // this keeps that same behavior now that login may need to look
-      // this record up directly instead of just computing an email).
-      // authEmail is the address the account actually signs in with -
-      // safe to keep on the publicly-readable players doc, since login
-      // needs it pre-auth and it's just an opaque login identifier. The
-      // player's personal recoveryEmail is deliberately NOT stored here -
-      // it goes in the separate, locked-down playerRecovery collection
-      // below, so the public players doc never exposes personal emails.
-      const playerDoc = {
+      // The player's chosen username, plus a lowercased copy for
+      // case-insensitive lookups. authEmail is the address login needs before
+      // the player is signed in (username-only, so not personal).
+      await setDoc(doc(db, 'players', cred.user.uid), {
         username: username.trim(),
         usernameLower: normalizeUsername(username),
         createdAt: Date.now(),
         authEmail: registeredEmail,
-      };
-      await setDoc(doc(db, 'players', cred.user.uid), playerDoc);
+      });
+      let emailSent = null; // no email given
       if(trimmedEmail){
-        // Personal recovery email lives in its own collection, readable
-        // only as a single-document get (never enumerable), so it can
-        // still be fetched pre-auth for password reset but can't be
-        // harvested across all accounts.
-        await setDoc(doc(db, 'playerRecovery', cred.user.uid), { recoveryEmail: trimmedEmail });
+        emailSent = await requestEmailConfirmation({ user: cred.user, email: trimmedEmail, verify: verifyBeforeUpdateEmail,
+          savePending: (uid, pendingEmail) => setDoc(doc(db, 'playerRecovery', uid), { pendingEmail }, { merge: true })
+            .then(() => refreshLoginCopies({ user: cred.user, password, db, doc, getDoc, setDoc })) });
       }
-      return { success: true, uid: cred.user.uid, username: username.trim() };
+      return { success: true, uid: cred.user.uid, username: username.trim(), emailSent };
     }catch(error){
       return { success: false, error: friendlyAuthError(error) };
     }
   }
 
+  // While login() checks whose account it signed in to, the page's own
+  // account loading waits (onAuthReady), so nothing is loaded from or synced
+  // to an account that turns out to be the wrong one.
+  let identityCheck = null;
   async function login(username, password){
+    let checked;
+    const check = identityCheck = new Promise(resolve => { checked = resolve; });
+    const release = () => { if(identityCheck === check) identityCheck = null; checked(); };
     try{
-      const player = await findPlayerByUsername(username);
-      // If this username has a real registered email on file, that's what
-      // the account actually needs to sign in with - otherwise (unknown
-      // username, or a known one that never provided an email) fall back
-      // to the deterministic synthetic formula, which correctly covers
-      // both those cases the same way account creation would have.
-      // authEmail is the safe, public login identifier - the personal
-      // recoveryEmail is no longer stored on this doc.
-      const registeredEmail = (player && player.authEmail) || usernameToSyntheticEmail(username);
-      const cred = await signInWithEmailAndPassword(auth, registeredEmail, password);
+      // Handles every account record format, password resets and email
+      // changes (see email-crypto.js).
+      const r = await signInPlayer({ typed: username, password, findPlayerByUsername, usernameToSyntheticEmail,
+        readPlayer: uid => getDoc(doc(db, 'players', uid)).then(s => s.exists() ? s.data() : null),
+        readRecovery: uid => getDoc(doc(db, 'playerRecovery', uid)).then(s => s.exists() ? s.data() : null),
+        signIn: email => signInWithEmailAndPassword(auth, email, password), signOut: () => signOut(auth) });
+      if(r.error) return { success: false, error: r.error };
+      release();
       // Accounts whose players doc went missing get it recreated here, so
       // their leaderboard setting has a real document behind it.
-      try{ await ensurePlayerDoc(cred.user, (player && player.username) || username.trim()); }catch(e){ console.error('[leaderboard] could not check/backfill players doc on sign-in:', e); }
-      return { success: true, uid: cred.user.uid, username: (player && player.username) || username.trim() };
+      try{
+        await ensurePlayerDoc(r.user, r.username);
+        await refreshLoginCopies({ user: r.user, password, db, doc, getDoc, setDoc });
+      }catch(e){ console.error('[leaderboard] could not check/backfill players doc on sign-in:', e); }
+      return { success: true, uid: r.user.uid, username: r.username };
     }catch(error){
       return { success: false, error: friendlyAuthError(error) };
+    }finally{
+      release();
     }
   }
 
-  async function requestPasswordReset(username){
+  // Sends a reset link to the email the player types. No lookup of any
+  // player or recovery document, and the result never says whether that
+  // address has an account.
+  async function requestPasswordReset(email){
+    const typed = String(email || '').trim();
+    if(!looksLikeEmail(typed)) return { success: false, error: 'Please enter the email address on your account.' };
     try{
-      const player = await findPlayerByUsername(username);
-      if(!player){
-        return { success: false, error: 'No recovery email is on file for that username.' };
-      }
-      // The personal recovery email now lives in the locked-down
-      // playerRecovery collection, fetched here as a single get by the
-      // uid we just resolved from the username - never enumerable.
-      let recoveryEmail = null;
-      try{
-        const recoverySnap = await getDoc(doc(db, 'playerRecovery', player.uid));
-        if(recoverySnap.exists()) recoveryEmail = recoverySnap.data().recoveryEmail;
-      }catch(e){}
-      if(!recoveryEmail){
-        return { success: false, error: 'No recovery email is on file for that username.' };
-      }
-      const actionCodeSettings = {
-        url: 'https://letterladder.io/',
-        handleCodeInApp: false,
-      };
-      await sendPasswordResetEmail(auth, recoveryEmail, actionCodeSettings);
+      await sendPasswordResetEmail(auth, typed, { url: 'https://letterladder.io/', handleCodeInApp: false });
       return { success: true };
     }catch(error){
+      if(error && error.code === 'auth/user-not-found') return { success: true }; // don't reveal whether an account exists
+      if(error && error.code === 'auth/invalid-email') return { success: false, error: 'Please enter a valid email address.' };
       return { success: false, error: 'Something went wrong. Please try again.' };
     }
   }
@@ -913,9 +890,9 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   }
 
   async function logOut(){
+    localStorage.removeItem('letterladder:accountUsername'); // first: this is a chosen log out (see endedFor below)
     await signOut(auth);
     accountScopeReady = false; // prevent post-logout syncs with stale accountScope
-    localStorage.removeItem('letterladder:accountUsername');
     localStorage.removeItem('letterladder:activeTier');
     localStorage.removeItem('letterladder:lastViewedDateKey');
   }
@@ -943,9 +920,15 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       username,
       usernameLower: normalizeUsername(username),
       createdAt: Number.isFinite(created) ? created : Date.now(),
-      authEmail: user.email || usernameToSyntheticEmail(username),
       leaderboardVisible: true,
     };
+    // Synthetic sign-in address only. A real email can't be written here -
+    // it's stored encrypted with the password, which this backfill doesn't
+    // have. login() adds it when it is what triggered the rebuild; otherwise
+    // the player logs in with their email address.
+    const signInEmail = user.email || usernameToSyntheticEmail(username);
+    if(isSyntheticEmail(signInEmail)) data.authEmail = signInEmail;
+    else console.warn('[account] players doc recreated without its sign-in email (never stored readable)');
     await setDoc(ref, data, { merge: true });
     console.warn(`[leaderboard] players doc for "${username}" was missing - recreated with leaderboardVisible: true`);
     return { status: 'backfilled', data };
@@ -1027,15 +1010,18 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   // Exposed on window since this lives in its own ES module scope,
   // separate from the game's main (non-module) script.
   window.LetterLadderAuth = {
-    createAccount, login, playAsGuest, logOut, submitScore, requestPasswordReset,
+    createAccount, login, playAsGuest, logOut, submitScore, requestPasswordReset, showSignupNotice,
     getCurrentUser: () => auth.currentUser,
-    onAuthReady: (callback) => onAuthStateChanged(auth, callback),
+    onAuthReady: (callback) => onAuthStateChanged(auth, user => identityCheck ? identityCheck.then(() => callback(user)) : callback(user)),
     db, doc, setDoc, getDoc, getDocFromServer, deleteDoc, collection, query, where, orderBy, limit, getDocs,
     ensurePlayerDoc, leaderboardVisibilityFor, repairHiddenEntries,
   };
+  onAuthStateChanged(auth, user => window.LetterLadderHowTo?.authChanged(user));
 </script>
+<script src="howto.js?v=5"></script>
 </head>
 <body>
+<script>window.LetterLadderHowTo && LetterLadderHowTo.gate();</script>
 <!-- Google Tag Manager (noscript) -->
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-K8X9ZNZP"
 height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
@@ -1189,7 +1175,7 @@ function counter(str){
 // sliding across the control never triggers it. Used by the timer toggle,
 // where an accidental trigger silently turns the player's timer off.
 function bindTapAction(el, action, options){
-  let firedViaTouch = false;
+  let touchFiredAt = 0; // a touch that already ran the action: ignore only the click that comes right after it
   const ignoreMovedTouches = !!(options && options.ignoreMovedTouches);
   const TAP_MOVE_TOLERANCE_PX = 10;
   let touchStartX = 0, touchStartY = 0, touchMoved = false, suppressClickUntil = 0;
@@ -1223,12 +1209,13 @@ function bindTapAction(el, action, options){
       return;
     }
     e.preventDefault();
-    firedViaTouch = true;
+    touchFiredAt = Date.now();
     action();
   });
   el.addEventListener('mousedown', (e)=> e.preventDefault());
-  el.addEventListener('click', ()=>{
-    if(firedViaTouch){ firedViaTouch = false; return; }
+  el.addEventListener('click', (e)=>{
+    // isTrusted: Go/Enter presses the button from code and must never be ignored.
+    if(e.isTrusted && Date.now() - touchFiredAt < 800){ touchFiredAt = 0; return; }
     if(ignoreMovedTouches && Date.now() < suppressClickUntil) return;
     action();
   });
@@ -1522,6 +1509,9 @@ function showMigrationLinkBannerIfNeeded(){
     <button type="button" class="migration-dismiss" aria-label="Dismiss">&times;</button>
   `;
   document.body.appendChild(banner);
+  // Start the page below the banner, so it can't cover the account, "?" and timer buttons.
+  const makeRoom = new ResizeObserver(() => { document.body.style.paddingTop = banner.isConnected ? `${banner.offsetHeight + 8}px` : ''; });
+  makeRoom.observe(banner);
   banner.querySelector('.migration-dismiss').addEventListener('click', () => {
     localStorage.setItem('letterladder:migrationBannerDismissed', '1');
     banner.remove();
@@ -1654,6 +1644,7 @@ function showPlayPopupIfNeeded(tier, onPlay, onBack){
 
 function startTimerIfNeeded(tier){
   if(isArchiveMode) return; // archive plays never get timed
+  if(document.querySelector('[data-howto-gate]')) return; // not while onboarding covers the puzzle
   if(!(PUZZLE_SCHEDULE[dateKey] && PUZZLE_SCHEDULE[dateKey][tier])) return; // nothing scheduled to time
   if(localStorage.getItem(timerElapsedKey(tier))) return; // already solved and frozen
   if(localStorage.getItem(timerStartKey(tier))) return; // already started
@@ -2364,7 +2355,7 @@ function showAccountForm(mode){
     <div class="leaderboard-prompt-card">
       ${isLogin ? `<div class="leaderboard-prompt-title">Log in</div>` : `<div class="leaderboard-form-title">Create account</div>`}
       <div class="leaderboard-form-error" id="acct-form-error"></div>
-      <input type="text" class="leaderboard-form-field" id="acct-username-field" placeholder="Username" autocomplete="username">
+      <input type="text" class="leaderboard-form-field" id="acct-username-field" placeholder="${isLogin ? 'Username or email' : 'Username'}" autocomplete="username">
       <input type="password" class="leaderboard-form-field" id="acct-password-field" placeholder="Password" autocomplete="${isLogin ? 'current-password' : 'new-password'}">
       ${isLogin ? '' : `
         <input type="email" class="leaderboard-form-field" id="acct-email-field" placeholder="Email (optional)" autocomplete="email">
@@ -2397,7 +2388,15 @@ function showAccountForm(mode){
     });
   }
 
-  bindTapAction(overlay.querySelector('#acct-submit-btn'), async ()=>{
+  // One request at a time, with the button showing that it is working.
+  const idleLabel = submitBtnEl.textContent;
+  function setBusy(busy){
+    submitBtnEl.disabled = busy;
+    submitBtnEl.setAttribute('aria-busy', String(busy));
+    submitBtnEl.textContent = busy ? (isLogin ? 'Logging in…' : 'Creating account…') : idleLabel;
+  }
+  bindTapAction(submitBtnEl, async ()=>{
+    if(submitBtnEl.disabled) return;
     const username = overlay.querySelector('#acct-username-field').value.trim();
     const password = overlay.querySelector('#acct-password-field').value;
     if(!username || !password){
@@ -2405,6 +2404,7 @@ function showAccountForm(mode){
       return;
     }
     errorEl.textContent = '';
+    setBusy(true);
     const emailField = overlay.querySelector('#acct-email-field');
     // Save anon UID before account creation so backfill can delete old guest docs
     const currentUserBeforeCreate = window.LetterLadderAuth.getCurrentUser();
@@ -2415,16 +2415,19 @@ function showAccountForm(mode){
       ? await window.LetterLadderAuth.login(username, password)
       : await window.LetterLadderAuth.createAccount(username, password, emailField ? emailField.value : '');
     if(!result.success){
+      setBusy(false);
       errorEl.textContent = result.error;
       return;
     }
+    // Signed in: the button stays busy until the reload below.
     // Migrate guest localStorage keys BEFORE updating accountUsername,
     // so migrateGuestProgressToAccount sees accountScope as 'guest'.
     migrateGuestProgressToAccount(result.username);
     localStorage.setItem('letterladder:accountUsername', result.username);
     localStorage.setItem('letterladder:activeTier', 'easy');
     // Backfill scores and stats — runs for both login and create account.
-    await backfillGuestStatsAndScores(result.username);
+    try{ await backfillGuestStatsAndScores(result.username); }
+    catch(e){ console.error('Failed to carry guest progress over on login:', e); }
 
     // Pull this account's usual timer preference from the cloud, so
     // someone who always plays timed doesn't stay stuck on whatever was
@@ -2453,6 +2456,8 @@ function showAccountForm(mode){
       console.error('Failed to pull timer preference on login:', e);
     }
 
+    // Sign-up with an email: the page says how it went once it has reloaded.
+    if(typeof result.emailSent === 'boolean') sessionStorage.setItem('letterladder:signupNotice', result.emailSent ? 'sent' : 'failed');
     window.location.reload();
   });
 }
@@ -2463,9 +2468,9 @@ function showForgotPasswordForm(){
   overlay.innerHTML = `
     <div class="leaderboard-prompt-card">
       <div class="leaderboard-prompt-title">Reset your password</div>
-      <div class="leaderboard-form-hint" style="text-align:center; margin-bottom:10px;">Enter your username to receive a password reset link to the email on file.</div>
+      <div class="leaderboard-form-hint" style="text-align:center; margin-bottom:10px;">Enter the email address on your account and we'll send you a reset link.</div>
       <div class="leaderboard-form-error" id="fp-form-error"></div>
-      <input type="text" class="leaderboard-form-field" id="fp-username-field" placeholder="Username" autocomplete="username">
+      <input type="email" class="leaderboard-form-field" id="fp-email-field" placeholder="Email address" autocomplete="email">
       <div class="leaderboard-prompt-actions">
         <button type="button" class="btn-primary" id="fp-submit-btn">Send reset email</button>
         <button type="button" class="btn-ghost" id="fp-cancel-btn">Cancel</button>
@@ -2479,15 +2484,15 @@ function showForgotPasswordForm(){
 
   const errorEl = overlay.querySelector('#fp-form-error');
   const fpSubmitBtn = overlay.querySelector('#fp-submit-btn');
-  bindEnterToSubmit([overlay.querySelector('#fp-username-field')], fpSubmitBtn);
+  bindEnterToSubmit([overlay.querySelector('#fp-email-field')], fpSubmitBtn);
   bindTapAction(fpSubmitBtn, async ()=>{
-    const username = overlay.querySelector('#fp-username-field').value.trim();
-    if(!username){
-      errorEl.textContent = 'Please enter your username.';
+    const email = overlay.querySelector('#fp-email-field').value.trim();
+    if(!email){
+      errorEl.textContent = 'Please enter your email address.';
       return;
     }
     errorEl.textContent = '';
-    const result = await window.LetterLadderAuth.requestPasswordReset(username);
+    const result = await window.LetterLadderAuth.requestPasswordReset(email);
     if(!result.success){
       errorEl.textContent = result.error;
       return;
@@ -4605,34 +4610,12 @@ new MutationObserver((mutations)=>{
 
 // How to Play ? icon — opens the existing howto popup on demand,
 // without triggering the onboarding chain (that's the landing page's job now).
-function showHowToPlayPopup(){
-  const overlay = document.createElement('div');
-  overlay.className = 'howto-overlay';
-  overlay.innerHTML = `
-    <div class="howto-card">
-      <button type="button" class="howto-close" aria-label="Close">&times;</button>
-      <h2>How to Play</h2>
-      <p>Fill in the missing words by adding exactly one letter to the word below. Rearrange the letters as needed to make a new word.</p>
-      <ul>
-        <li>For example, <span class="howto-example-word">not</span> could become <span class="howto-example-word">tone</span>, <span class="howto-example-word">note</span>, or <span class="howto-example-word">torn</span></li>
-        <li>A letter can repeat — <span class="howto-example-word">lead</span> could become <span class="howto-example-word">ladle</span> by adding a second "L"</li>
-        <li>Every word must be a real English word</li>
-      </ul>
-      <p style="margin-top:1em;margin-bottom:0;">New puzzles drop daily at 12am EST.</p>
-      <p style="margin:0.8em 0 0;"><a href="how-to-play.html" style="color:var(--ink-dim);text-decoration:none;border-bottom:1px dotted var(--ink-dim);touch-action:manipulation;">Read the full rules</a></p>
-    </div>
-  `;
-  document.body.appendChild(overlay);
-  function close(){ overlay.remove(); }
-  bindTapAction(overlay.querySelector('.howto-close'), close);
-  // Defer the backdrop listener by one tick so the click that opened the
-  // popup doesn't immediately bubble into the overlay and close it.
-  setTimeout(()=>{
-    overlay.addEventListener('click', (e)=>{ if(e.target === overlay) close(); });
-  }, 0);
-}
 const howtoIconBtn = document.getElementById('howto-icon-btn');
-if(howtoIconBtn) bindTapAction(howtoIconBtn, showHowToPlayPopup);
+if(howtoIconBtn) bindTapAction(howtoIconBtn, () => LetterLadderHowTo.open());
+// Onboarding modal dismissed: put the cursor where render() meant it to be.
+document.addEventListener('howto:closed', () => {
+  if(!isTouchDevice && activeLength != null) document.getElementById(`rung-input-${activeLength}`)?.focus({ preventScroll: true });
+});
 
 document.addEventListener('visibilitychange', ()=>{
   if(document.hidden){
@@ -4801,12 +4784,43 @@ async function pullStatsFromCloudIfNeeded(){
   }catch(e){}
 }
 
+// Shows the notice saved by a sign-up with an email, exactly once. If another
+// dialog is open (or the sign-up form is, just before its reload), it waits.
+let signupNoticeWaiting = null;
+function showSignupNoticeWhenClear(){
+  const notice = sessionStorage.getItem('letterladder:signupNotice');
+  if(notice && hasBlockingOverlay()){
+    if(!signupNoticeWaiting){
+      signupNoticeWaiting = new MutationObserver(showSignupNoticeWhenClear);
+      signupNoticeWaiting.observe(document.body, { childList: true });
+    }
+    return;
+  }
+  if(signupNoticeWaiting){ signupNoticeWaiting.disconnect(); signupNoticeWaiting = null; }
+  if(!notice) return;
+  sessionStorage.removeItem('letterladder:signupNotice');
+  window.LetterLadderAuth.showSignupNotice(notice === 'sent');
+}
+
 let ownerCheckDone = false;
 (function waitForLetterLadderAuth(attemptsLeft){
   if(attemptsLeft === undefined) attemptsLeft = 100; // ~5 seconds total at 50ms intervals
   if(window.LetterLadderAuth){
     window.LetterLadderAuth.onAuthReady(async () => {
       const player = window.LetterLadderAuth.getCurrentUser();
+      // Signed out without choosing to: Firebase ends every session when an
+      // email is confirmed or a password is reset. The stale name is dropped (a
+      // result must never be filed half as them, half as a guest) and the login
+      // form opens below, so nobody carries on as a guest without noticing.
+      const endedFor = (!player || player.isAnonymous) && localStorage.getItem('letterladder:accountUsername');
+      if(endedFor){
+        localStorage.removeItem('letterladder:accountUsername');
+        // Leftover guest progress goes too, as on Log out: logging back in would
+        // copy it over the account's own. (Kept if a new account still needs it.)
+        if(!sessionStorage.getItem('letterladder:pendingGuestBackfill')){
+          for(const k of Object.keys(localStorage)) if(k.startsWith('letterladder:guest:')) localStorage.removeItem(k);
+        }
+      }
 
       // ── Step 1: Establish authoritative accountScope ─────────────────────
       // For real accounts: fetch username from Firestore (keyed by UID,
@@ -4934,6 +4948,13 @@ let ownerCheckDone = false;
 
       // ── Step 7: Non-critical UI and analytics ─────────────────────────────
       renderAccountWidget();
+      if(endedFor && !document.querySelector('.confirm-overlay')){
+        showAccountForm('login');
+        document.getElementById('acct-username-field').value = endedFor;
+      }
+
+      // After signing up here with an email (the timer is paused while it shows).
+      showSignupNoticeWhenClear();
 
       // ── Step 8: Backfill (guest→account migration) ───────────────────────
       const pendingBackfill = sessionStorage.getItem('letterladder:pendingGuestBackfill');
@@ -4962,7 +4983,7 @@ let ownerCheckDone = false;
           );
           if(recoverySnap.exists()){
             const data = recoverySnap.data();
-            if(data.pendingEmail && player2.email === data.pendingEmail){
+            if(data.pendingEmail && player2.email === data.pendingEmail.trim().toLowerCase()){ // Firebase lowercases
               await window.LetterLadderAuth.setDoc(
                 window.LetterLadderAuth.doc(window.LetterLadderAuth.db, 'playerRecovery', player2.uid),
                 { recoveryEmail: data.pendingEmail, pendingEmail: null },

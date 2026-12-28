@@ -89,9 +89,14 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     white-space: nowrap; /* always single line at this smaller size */
   }
   .brand .rung-i{ color: var(--ink); }
+  /* Layers, bottom to top (same numbers on index.html, game.html, howto.js):
+     page content: none · passing effects (confetti, climb, banners): 999-1001
+     header menus: 1100 · dialogs: 1200 (toast 1201) · onboarding gate: 2000.
+     Page content that needs position/transform must not set a z-index. */
   .account-widget{
     position: absolute; left: 0; top: 50%; transform: translateY(-50%);
     display: flex; align-items: center;
+    z-index: 1100; /* its transform traps the dropdown's own z-index, so the layer is set here */
   }
   .howto-icon-btn{
     position: absolute; left: 43px; top: 50%; transform: translateY(-50%); /* same spot as the game pages: right of the account icon */
@@ -121,13 +126,14 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   .account-dropdown{
     position: absolute; top: calc(100% + 8px); left: 0;
     background: var(--bg-panel); border-radius: 12px; padding: 14px;
-    box-shadow: 0 12px 32px rgba(0,0,0,0.45); min-width: 180px; z-index: 200;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.45); min-width: 180px;
+    width: max-content; max-width: min(280px, calc(100vw - 32px));
     text-align: left;
   }
   .account-dropdown-username{
     font-weight: 700; font-size: 0.95rem; color: var(--ink);
     padding-bottom: 10px; margin-bottom: 10px; border-bottom: 1px solid rgba(245,239,224,0.1);
-    word-break: break-word;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   .account-dropdown a, .account-dropdown button.dropdown-item{
     display: block; color: var(--ink-dim); text-decoration:none; font-size: 0.88rem;
@@ -191,6 +197,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   button:active{ transform: scale(0.97); }
   .btn-primary{ background: var(--amber); color:#1B2A41; }
   .btn-ghost{ background: rgba(245,239,224,0.08); color: var(--ink); }
+  button[aria-busy="true"]{ opacity: 0.7; cursor: progress; }
 
   .past-puzzles-link{
     align-self: center; margin: 0 0 14px; font-size: 0.88rem; color: var(--ink-dim); text-align: center;
@@ -224,36 +231,13 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   }
   .play-date-attribution:not(:empty){ margin-top: 4px; }
 
-  /* How to Play overlay — identical structure to index.html */
-  .howto-overlay{
-    position:fixed; inset:0; background: rgba(0,0,0,0.7);
-    display:flex; align-items:center; justify-content:center; z-index:500;
-    padding: 16px;
-  }
-  .howto-card{
-    background: var(--bg-panel); border-radius:18px; padding: 28px 24px;
-    max-width:380px; width:100%; position:relative;
-    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
-  }
-  .howto-card h2{ font-family:'Fraunces',serif; margin-top:0; }
-  .howto-card ul{ line-height:1.7; }
-  .howto-close{
-    position:absolute; top:12px; right:12px;
-    background:none; border:none; color:var(--ink-dim); font-size:1.4rem;
-    cursor:pointer; width:32px; height:32px; display:flex; align-items:center; justify-content:center;
-    border-radius:50%; touch-action:manipulation; padding:0;
-  }
-  .howto-close:hover{ background: rgba(245,239,224,0.2); }
-  .howto-example-word{
-    display:inline-block; background: var(--rung-empty);
-    border-radius:6px; padding:1px 7px; font-weight:600; font-size:0.9em;
-  }
-
   /* Login/create overlay — reused from index.html */
   .confirm-overlay{
     position:fixed; inset:0; background:rgba(0,0,0,0.7);
-    display:flex; align-items:center; justify-content:center; z-index:500; padding:16px;
+    display:flex; align-items:center; justify-content:center; z-index:1200; padding:16px;
+    overflow-y:auto; /* short landscape screens: scroll instead of cutting the form off */
   }
+  .confirm-overlay > *{ margin:auto; }
   .leaderboard-prompt-card{
     background: var(--bg-panel); border-radius:18px; padding: 24px 22px;
     max-width:340px; width:100%; box-shadow: 0 20px 60px rgba(0,0,0,0.5);
@@ -340,8 +324,10 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     .logo-zone{ flex-basis: calc(107px + var(--flow, 0px)); }
   }
 </style>
+<script src="howto.js?v=5"></script>
 </head>
 <body>
+<script>window.LetterLadderHowTo && LetterLadderHowTo.gate();</script>
 <!-- Google Tag Manager (noscript) -->
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-K8X9ZNZP"
 height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
@@ -512,44 +498,18 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     if(btn) btn.addEventListener('click', () => goToGame(null));
   })();
 
-  // ── How to Play popup ──────────────────────────────────────────────────────
-  function showHowToPlay(){
-    const overlay = document.createElement('div');
-    overlay.className = 'howto-overlay';
-    overlay.innerHTML = `
-      <div class="howto-card">
-        <button type="button" class="howto-close" aria-label="Close">&times;</button>
-        <h2>How to Play</h2>
-        <p>Fill in the missing words by adding exactly one letter to the word below. Rearrange the letters as needed to make a new word.</p>
-        <ul>
-          <li>For example, <span class="howto-example-word">not</span> could become <span class="howto-example-word">tone</span>, <span class="howto-example-word">note</span>, or <span class="howto-example-word">torn</span></li>
-          <li>A letter can repeat — <span class="howto-example-word">lead</span> could become <span class="howto-example-word">ladle</span> by adding a second "L"</li>
-          <li>Every word must be a real English word</li>
-        </ul>
-        <p style="margin-top:1em;margin-bottom:0;">New puzzles drop daily at 12am EST.</p>
-        <p style="margin:0.8em 0 0;"><a href="how-to-play.html" style="color:var(--ink-dim);text-decoration:none;border-bottom:1px dotted var(--ink-dim);touch-action:manipulation;">Read the full rules</a></p>
-      </div>
-    `;
-    document.body.appendChild(overlay);
-    function close(){ overlay.remove(); }
-    overlay.querySelector('.howto-close').addEventListener('click', close);
-    // Defer backdrop listener so the opening click doesn't immediately close the popup.
-    setTimeout(()=>{
-      overlay.addEventListener('click', e=>{ if(e.target === overlay) close(); });
-    }, 0);
-  }
   // Howto button — handles both touch (prevent double-fire) and desktop click
   const howtoBtn = document.getElementById('howto-btn');
   let howtoFiredViaTouch = false;
   howtoBtn.addEventListener('touchend', (e)=>{
     e.preventDefault();
     howtoFiredViaTouch = true;
-    showHowToPlay();
+    LetterLadderHowTo.open();
   });
   howtoBtn.addEventListener('click', (e)=>{
     e.stopPropagation();
     if(howtoFiredViaTouch){ howtoFiredViaTouch = false; return; }
-    showHowToPlay();
+    LetterLadderHowTo.open();
   });
 
   // ── account dropdown ───────────────────────────────────────────────────────
@@ -581,8 +541,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         container.appendChild(dropdown);
         dropdown.querySelector('#logout-btn').addEventListener('click', async ()=>{
           closeDropdown();
+          localStorage.removeItem('letterladder:accountUsername'); // first: this is a chosen log out (see onAuthStateChanged)
           await signOut(auth);
-          localStorage.removeItem('letterladder:accountUsername');
           localStorage.removeItem('letterladder:timerChoiceMade');
           localStorage.removeItem('letterladder:timerChoice');
           localStorage.removeItem('letterladder:activeTier');
@@ -635,7 +595,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <div class="leaderboard-prompt-card">
         <div class="leaderboard-form-title">${isLogin ? 'Log in' : 'Create account'}</div>
         <div class="leaderboard-form-error" id="auth-error"></div>
-        <input type="text" class="leaderboard-form-field" id="auth-username" placeholder="Username" autocomplete="username">
+        <input type="text" class="leaderboard-form-field" id="auth-username" placeholder="${isLogin ? 'Username or email' : 'Username'}" autocomplete="username">
         <input type="password" class="leaderboard-form-field" id="auth-password" placeholder="Password" autocomplete="${isLogin ? 'current-password' : 'new-password'}">
         ${!isLogin ? `
           <input type="email" class="leaderboard-form-field" id="auth-email" placeholder="Email (optional)" autocomplete="email">
@@ -652,12 +612,25 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
     overlay.querySelector('#auth-cancel').addEventListener('click', ()=> overlay.remove());
 
-    overlay.querySelector('#auth-submit').addEventListener('click', async ()=>{
+    // One request at a time, with the button showing that it is working.
+    const submitBtn = overlay.querySelector('#auth-submit');
+    const idleLabel = submitBtn.textContent;
+    function setBusy(busy){
+      submitBtn.disabled = busy;
+      submitBtn.setAttribute('aria-busy', String(busy));
+      submitBtn.textContent = busy ? (isLogin ? 'Logging in…' : 'Creating account…') : idleLabel;
+    }
+    // Go/Enter in any field presses the button (does nothing while it is busy).
+    overlay.querySelectorAll('input').forEach(input => input.addEventListener('keydown', (e)=>{
+      if(e.key === 'Enter'){ e.preventDefault(); submitBtn.click(); }
+    }));
+    submitBtn.addEventListener('click', async ()=>{
       const errorEl = overlay.querySelector('#auth-error');
       const username = overlay.querySelector('#auth-username').value.trim();
       const password = overlay.querySelector('#auth-password').value;
       errorEl.textContent = '';
       if(!username || !password){ errorEl.textContent = 'Please fill in both fields.'; return; }
+      setBusy(true);
 
       // Reuse index.html's LetterLadderAuth if available (same session),
       // otherwise fall back to direct Firebase calls via a page reload.
@@ -670,9 +643,11 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       // want the user fully logged in before reaching the game, we do the
       // auth directly here using the same Firebase SDK we already imported.
       try{
-        const { getFirestore, collection, query, where, limit, getDocs, setDoc, doc } =
+        const { getFirestore, collection, query, where, limit, getDocs, setDoc, getDoc, doc } =
           await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
-        const { createUserWithEmailAndPassword, signInWithEmailAndPassword } =
+        // Finds the sign-in address in every account record format.
+        const { signInPlayer, looksLikeEmail, requestEmailConfirmation, showSignupNotice, refreshLoginCopies } = await import('./email-crypto.js?v=4');
+        const { createUserWithEmailAndPassword, signInWithEmailAndPassword, verifyBeforeUpdateEmail } =
           await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js");
 
         const db = getFirestore(app);
@@ -685,18 +660,28 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           const snap = await getDocs(q);
           if(snap.empty) return null;
           const d = snap.docs[0];
-          return { uid: d.id, ...d.data() };
+          return { ...d.data(), uid: d.id }; // uid last: always the record's real ID
         }
 
         if(isLogin){
-          const player = await findPlayerByUsername(username);
-          const registeredEmail = (player && player.authEmail) || usernameToSyntheticEmail(username);
           // Save anon UID before signing in so backfill can delete old guest docs
           if(auth.currentUser && auth.currentUser.isAnonymous){
             sessionStorage.setItem('letterladder:anonUidForCleanup', auth.currentUser.uid);
           }
-          await signInWithEmailAndPassword(auth, registeredEmail, password);
-          const loggedInUsername = player ? player.username : username;
+          const r = await signInPlayer({ typed: username, password, findPlayerByUsername, usernameToSyntheticEmail,
+            readPlayer: uid => getDoc(doc(db, 'players', uid)).then(s => s.exists() ? s.data() : null),
+            readRecovery: uid => getDoc(doc(db, 'playerRecovery', uid)).then(s => s.exists() ? s.data() : null),
+            signIn: email => signInWithEmailAndPassword(auth, email, password), signOut: () => signOut(auth) });
+          if(r.error){ errorEl.textContent = r.error; return; }
+          await refreshLoginCopies({ user: r.user, password, db, doc, getDoc, setDoc }).catch(e => console.error('[account] could not update the encrypted sign-in email:', e));
+          // A new email is confirmed once Firebase signs the player in under it;
+          // only then is it the recovery email (game.html Step 10 does the same).
+          const recoveryRef = doc(db, 'playerRecovery', r.user.uid);
+          getDoc(recoveryRef).then(s => {
+            const pending = s.exists() && s.data().pendingEmail;
+            if(pending && r.user.email === pending.trim().toLowerCase()) return setDoc(recoveryRef, { recoveryEmail: pending, pendingEmail: null }, { merge: true });
+          }).catch(() => {});
+          const loggedInUsername = r.username;
           localStorage.setItem('letterladder:accountUsername', loggedInUsername);
           // Migrate guest localStorage keys and signal game.html to backfill
           // scores/stats — same as the create account path.
@@ -747,7 +732,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
           const email = (overlay.querySelector('#auth-email') || {}).value || '';
           const trimmedEmail = email.trim();
-          const registeredEmail = trimmedEmail || usernameToSyntheticEmail(username);
+          if(trimmedEmail && !looksLikeEmail(trimmedEmail)){ errorEl.textContent = 'Please enter a valid email address, or leave it blank.'; return; }
+          // Always the username-only address: an email is attached once confirmed.
+          const registeredEmail = usernameToSyntheticEmail(username);
           // Save the anonymous UID before account creation so the backfill
           // can delete the old guest score docs from the leaderboard.
           if(auth.currentUser && auth.currentUser.isAnonymous){
@@ -755,16 +742,12 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           }
 
           const cred = await createUserWithEmailAndPassword(auth, registeredEmail, password);
-          const playerDoc = {
+          await setDoc(doc(db, 'players', cred.user.uid), {
             username: username.trim(),
             usernameLower: normalizeUsername(username),
             createdAt: Date.now(),
             authEmail: registeredEmail,
-          };
-          await setDoc(doc(db, 'players', cred.user.uid), playerDoc);
-          if(trimmedEmail){
-            await setDoc(doc(db, 'playerRecovery', cred.user.uid), { recoveryEmail: trimmedEmail });
-          }
+          });
           localStorage.setItem('letterladder:accountUsername', username.trim());
 
           // Migrate all guest-scoped localStorage keys to the new account
@@ -789,7 +772,11 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           // (stats counting + score re-submission under the real username).
           sessionStorage.setItem('letterladder:pendingGuestBackfill', username.trim());
 
+          const emailSent = trimmedEmail ? await requestEmailConfirmation({ user: cred.user, email: trimmedEmail, verify: verifyBeforeUpdateEmail,
+            savePending: (uid, pendingEmail) => setDoc(doc(db, 'playerRecovery', uid), { pendingEmail }, { merge: true })
+              .then(() => refreshLoginCopies({ user: cred.user, password, db, doc, getDoc, setDoc })) }) : null;
           overlay.remove();
+          if(emailSent !== null) showSignupNotice(emailSent);
           // Stay on landing page — backfill runs when user navigates to game.html via Play.
           renderAccountWidget(auth.currentUser);
           renderPlayButtons(auth.currentUser);
@@ -799,8 +786,12 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           ? 'Incorrect username or password.'
           : err.code === 'auth/email-already-in-use'
           ? 'That username is already taken.'
+          : err.code === 'auth/invalid-email'
+          ? 'That username has characters that aren\'t allowed - try letters and numbers only.'
           : err.message || 'Something went wrong. Please try again.';
         overlay.querySelector('#auth-error').textContent = msg;
+      }finally{
+        setBusy(false);
       }
     });
 
@@ -814,9 +805,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         resetOverlay.innerHTML = `
           <div class="leaderboard-prompt-card">
             <div class="leaderboard-prompt-title">Reset your password</div>
-            <div class="leaderboard-form-hint" style="text-align:center; margin-bottom:10px;">Enter your username to receive a password reset link to the email on file.</div>
+            <div class="leaderboard-form-hint" style="text-align:center; margin-bottom:10px;">Enter the email address on your account and we'll send you a reset link.</div>
             <div class="leaderboard-form-error" id="reset-error"></div>
-            <input type="text" class="leaderboard-form-field" id="reset-username" placeholder="Username" autocomplete="username">
+            <input type="email" class="leaderboard-form-field" id="reset-email" placeholder="Email address" autocomplete="email">
             <div class="leaderboard-prompt-actions">
               <button type="button" class="btn-primary" id="reset-submit">Send reset email</button>
               <button type="button" class="btn-ghost" id="reset-cancel">Cancel</button>
@@ -827,27 +818,23 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         setTimeout(()=>{ resetOverlay.addEventListener('click', e=>{ if(e.target===resetOverlay) resetOverlay.remove(); }); }, 0);
         resetOverlay.querySelector('#reset-cancel').addEventListener('click', ()=> resetOverlay.remove());
         resetOverlay.querySelector('#reset-submit').addEventListener('click', async ()=>{
-          const username = resetOverlay.querySelector('#reset-username').value.trim();
+          const email = resetOverlay.querySelector('#reset-email').value.trim();
           const errorEl = resetOverlay.querySelector('#reset-error');
-          if(!username){ errorEl.textContent = 'Please enter your username.'; return; }
+          if(!email){ errorEl.textContent = 'Please enter your email address.'; return; }
+          if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ errorEl.textContent = 'Please enter the email address on your account.'; return; }
           errorEl.textContent = '';
           try{
+            // Sent to the typed address. No player or recovery document is read,
+            // and the result never says whether that address has an account.
             const { sendPasswordResetEmail } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js");
-            const { getFirestore, collection, query, where, limit, getDocs, doc, getDoc } =
-              await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
-            const db2 = getFirestore(app);
-            const q = query(collection(db2, 'players'), where('usernameLower', '==', username.toLowerCase().trim()), limit(1));
-            const snap = await getDocs(q);
-            if(snap.empty){ errorEl.textContent = 'No recovery email on file for that username.'; return; }
-            const uid = snap.docs[0].id;
-            const recoverySnap = await getDoc(doc(db2, 'playerRecovery', uid));
-            if(!recoverySnap.exists() || !recoverySnap.data().recoveryEmail){
-              errorEl.textContent = 'No recovery email on file for that username.'; return;
+            try{
+              await sendPasswordResetEmail(auth, email, {
+                url: 'https://letterladder.io/',
+                handleCodeInApp: false,
+              });
+            }catch(err){
+              if(!err || err.code !== 'auth/user-not-found') throw err;
             }
-            await sendPasswordResetEmail(auth, recoverySnap.data().recoveryEmail, {
-              url: 'https://letterladder.io/',
-              handleCodeInApp: false,
-            });
             const card = resetOverlay.querySelector('.leaderboard-prompt-card');
             card.innerHTML = `
               <div class="leaderboard-prompt-title" style="font-weight:bold;">Check your email</div>
@@ -932,6 +919,23 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
   // ── auth state ─────────────────────────────────────────────────────────────
   onAuthStateChanged(auth, (user)=>{
+    window.LetterLadderHowTo?.authChanged(user);
+    // Signed out without choosing to: Firebase ends every session when an email
+    // is confirmed or a password is reset. Ask for the login rather than let the
+    // player carry on as a guest without noticing.
+    const endedFor = (!user || user.isAnonymous) && localStorage.getItem('letterladder:accountUsername');
+    if(endedFor){
+      localStorage.removeItem('letterladder:accountUsername');
+      // Leftover guest progress goes too, as on Log out: logging back in would
+      // copy it over the account's own. (Kept if a new account still needs it.)
+      if(!sessionStorage.getItem('letterladder:pendingGuestBackfill')){
+        for(const k of Object.keys(localStorage)) if(k.startsWith('letterladder:guest:')) localStorage.removeItem(k);
+      }
+      if(!document.querySelector('.confirm-overlay')){
+        showAuthForm('login');
+        document.getElementById('auth-username').value = endedFor;
+      }
+    }
     renderAccountWidget(user);
     renderPlayButtons(user);
 
