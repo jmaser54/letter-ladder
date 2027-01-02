@@ -69,11 +69,13 @@ const FAULTS = ['fail', 'denied', 'hang', 'cache'];
 const [part, parts] = (process.env.SHARD || '1/1').split('/').map(Number);
 module.exports = run('Missing player record', [
   ...Object.entries(ROUTES).map(([how, go]) => [`hidden results, new device, ${how}: rebuilt as off; old and new results stay hidden, next day too`, async ({ browser, base }) => {
-    const out = /^log in/.test(how); let { ctx, page } = await open(browser, { docs: PRIVATE, user: out ? null : ME, ls: out ? LS : NAMED });
+    // Without a record, each page only knows the sign-in address it gives new accounts itself.
+    const out = /^log in/.test(how), email = /home page/.test(how) ? 'jeff_test@letterladder.user' : EMAIL;
+    let { ctx, page } = await open(browser, { docs: PRIVATE, user: out ? null : ME, ls: out ? LS : NAMED, accounts: [{ uid: UID, email, password: PW }] });
     await go(page, base);
     assertEqual([await setting(page), await shown(page)], [false, []], 'before playing');
     await solve(page); const d = await docsOf(page);
-    assertEqual([d[RECORD].username, d[RECORD].authEmail, d[NEW] && d[NEW].visible, await shown(page), await everShown(page)], [NAME, EMAIL, false, [], []], 'after a new solve');
+    assertEqual([d[RECORD].username, d[RECORD].authEmail, d[NEW] && d[NEW].visible, await shown(page), await everShown(page)], [NAME, email, false, [], []], 'after a new solve');
     assertEqual(await boards(page, base), [false, false], 'boards');
     ({ ctx, page } = await nextDay(browser, base, page, ctx));
     assertEqual([await setting(page), await shown(page), await everShown(page)], [false, [], []], 'next day'); await ctx.close();
